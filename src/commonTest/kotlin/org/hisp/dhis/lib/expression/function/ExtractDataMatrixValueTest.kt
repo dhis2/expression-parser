@@ -2,6 +2,7 @@ package org.hisp.dhis.lib.expression.function
 
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,13 +19,15 @@ import kotlin.test.assertFailsWith
 internal class ExtractDataMatrixValueTest {
     @Test
     fun throw_argument_exception_if_value_is_not_gs1() {
-        assertFailsWith(IllegalArgumentException::class) { extractDataMatrixValue("serial number", "testingvalue") }
+        val ex = assertFailsWith(InvalidArgumentException::class) { extractDataMatrixValue("serial number", "testingvalue") }
+        assertEquals("dataMatrixText", ex.parameter)
     }
 
     @Test
     fun throw_argument_exception_if_key_is_not_valid() {
         val value = "]d2\u001D01084700069915412110081996195256\u001D10DXB2005\u001D17220228"
-        assertFailsWith(IllegalArgumentException::class) { extractDataMatrixValue("serial numb", value) }
+        val ex = assertFailsWith(InvalidArgumentException::class) { extractDataMatrixValue("serial numb", value) }
+        assertEquals("d2:extractDataMatrixValue: key serial numb is not a supported GS1 key", ex.message)
     }
 
     @Test
@@ -48,7 +51,8 @@ internal class ExtractDataMatrixValueTest {
     @Test
     fun throw_exception_if_key_is_not_in_value() {
         val value = "]d2\u001D01084700069915412110081996195256\u001D10DXB2005\u001D17220228"
-        assertFailsWith(IllegalArgumentException::class) { extractDataMatrixValue("production date", value) }
+        val ex = assertFailsWith(InvalidArgumentException::class) { extractDataMatrixValue("production date", value) }
+        assertEquals("dataMatrixText", ex.parameter)
     }
 
     companion object {

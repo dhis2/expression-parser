@@ -1,5 +1,6 @@
 package org.hisp.dhis.lib.expression.function
 
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.Test
@@ -15,12 +16,12 @@ internal class ZScoreWFHTest {
 
     @Test
     fun testZScoreHFA_Null() {
-        val ex = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFH(30, 88.5, null)")}
-        assertEquals("Gender cannot be null", ex.message)
-        val ex2 = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFH(30, null, \"m\")")}
-        assertEquals("Weight cannot be null", ex2.message)
-        val ex3 = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFH(null, 88.5, \"m\")")}
-        assertEquals("Parameter cannot be null", ex3.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFH(30, 88.5, null)")}
+        assertEquals("d2:zScoreWFH: gender must not be null", ex.message)
+        val ex2 = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFH(30, null, \"m\")")}
+        assertEquals("d2:zScoreWFH: weight must not be null", ex2.message)
+        val ex3 = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFH(null, 88.5, \"m\")")}
+        assertEquals("d2:zScoreWFH: height must not be null", ex3.message)
     }
 
     @Test
@@ -137,9 +138,38 @@ internal class ZScoreWFHTest {
     @Test
     fun testZScoreWFH_UnknownHeight() {
         for (height in listOf("44.9", "44.95", "120.05", "120.1")) {
-            val ex = assertFailsWith(IllegalArgumentException::class) { evaluate("d2:zScoreWFH($height, 12, \"m\")") }
-            assertEquals("No key exist for provided parameters", ex.message)
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFH($height, 12, \"m\")") }
+            assertEquals("d2:zScoreWFH: height $height is not in 45-120 cm", ex.message)
         }
+    }
+
+    @Test
+    fun testZScoreWFH_GenderCodes() {
+        val boy = evaluate("d2:zScoreWFH(80, 10, \"m\")")
+        val girl = evaluate("d2:zScoreWFH(80, 10, \"f\")")
+        for (code in listOf("male", "MALE", "Male", "ma", "m", "M", "0", "false"))
+            assertEquals(boy, evaluate("d2:zScoreWFH(80, 10, \"$code\")"), code)
+        for (code in listOf("female", "FEMALE", "Female", "fe", "f", "F", "1", "true"))
+            assertEquals(girl, evaluate("d2:zScoreWFH(80, 10, \"$code\")"), code)
+    }
+
+    @Test
+    fun testZScoreWFH_UnknownGender() {
+        for (code in listOf("x", "fem", "mALE", "2", " m")) {
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFH(80, 10, \"$code\")") }
+            assertEquals("d2:zScoreWFH: gender $code is not a known gender code", ex.message)
+            assertEquals("gender", ex.parameter)
+        }
+    }
+
+    @Test
+    fun testZScoreWFH_InvalidMeasurement() {
+        for (measurement in listOf("0", "-5", "1/0", "-1/0")) {
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFH(80, $measurement, \"m\")") }
+            assertEquals("weight", ex.parameter)
+        }
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFH(80, -5, \"m\")") }
+        assertEquals("d2:zScoreWFH: weight -5 must be a number greater than 0", ex.message)
     }
 
     private fun evaluate(expression: String): Any? {

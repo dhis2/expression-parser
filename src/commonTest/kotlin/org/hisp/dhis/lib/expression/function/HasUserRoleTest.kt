@@ -3,7 +3,7 @@ package org.hisp.dhis.lib.expression.function
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import org.hisp.dhis.lib.expression.spi.ExpressionData
-import org.hisp.dhis.lib.expression.spi.IllegalExpressionException
+import org.hisp.dhis.lib.expression.spi.MissingSupplementaryDataException
 import kotlin.test.*
 
 /**
@@ -20,8 +20,9 @@ internal class HasUserRoleTest {
 
     @Test
     fun testHasUserRole_NoData() {
-        val ex = assertFailsWith(IllegalExpressionException::class) { evaluate("d2:hasUserRole(\"admin\")", mapOf()) }
-        assertEquals("Supplementary data for user needs to be provided", ex.message)
+        val ex = assertFailsWith(MissingSupplementaryDataException::class) { evaluate("d2:hasUserRole(\"admin\")", mapOf()) }
+        assertEquals("d2:hasUserRole: supplementary data USER_ROLES for the user needs to be provided", ex.message)
+        assertEquals("USER_ROLES", ex.key)
     }
 
     @Test

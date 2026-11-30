@@ -1,5 +1,6 @@
 package org.hisp.dhis.lib.expression.function
 
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.Test
@@ -28,10 +29,10 @@ internal class DaysBetweenTest {
 
     @Test
     fun testDaysBetween_Null() {
-        val ex = assertFailsWith(IllegalArgumentException::class) { evaluate("d2:daysBetween(null, \"2021-01-01\")") }
-        assertEquals("start parameter of d2:daysBetween must not be null", ex.message)
-        val ex2 = assertFailsWith(IllegalArgumentException::class) { evaluate("d2:daysBetween(\"2021-01-01\", null)") }
-        assertEquals("end parameter of d2:daysBetween must not be null", ex2.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:daysBetween(null, \"2021-01-01\")") }
+        assertEquals("d2:daysBetween: startDate must not be null", ex.message)
+        val ex2 = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:daysBetween(\"2021-01-01\", null)") }
+        assertEquals("d2:daysBetween: endDate must not be null", ex2.message)
     }
 
     private fun evaluate(expression: String): Any? {

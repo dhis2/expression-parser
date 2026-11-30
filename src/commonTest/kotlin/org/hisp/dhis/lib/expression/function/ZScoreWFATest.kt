@@ -1,5 +1,6 @@
 package org.hisp.dhis.lib.expression.function
 
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.Test
@@ -15,12 +16,12 @@ internal class ZScoreWFATest {
 
     @Test
     fun testZScoreHFA_Null() {
-        val ex = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFA(30, 88.5, null)")}
-        assertEquals("Gender cannot be null", ex.message)
-        val ex2 = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFA(30, null, \"m\")")}
-        assertEquals("Weight cannot be null", ex2.message)
-        val ex3 = assertFailsWith(IllegalArgumentException::class) {evaluate("d2:zScoreWFA(null, 88.5, \"m\")")}
-        assertEquals("Parameter cannot be null", ex3.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFA(30, 88.5, null)")}
+        assertEquals("d2:zScoreWFA: gender must not be null", ex.message)
+        val ex2 = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFA(30, null, \"m\")")}
+        assertEquals("d2:zScoreWFA: weight must not be null", ex2.message)
+        val ex3 = assertFailsWith(InvalidArgumentException::class) {evaluate("d2:zScoreWFA(null, 88.5, \"m\")")}
+        assertEquals("d2:zScoreWFA: ageInMonths must not be null", ex3.message)
     }
 
     @Test
@@ -70,9 +71,47 @@ internal class ZScoreWFATest {
     @Test
     fun testZScoreWFA_UnknownAge() {
         for (age in listOf("-1", "6.5", "121")) {
-            val ex = assertFailsWith(IllegalArgumentException::class) { evaluate("d2:zScoreWFA($age, 8, \"m\")") }
-            assertEquals("No key exist for provided parameters", ex.message)
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFA($age, 8, \"m\")") }
+            assertEquals("d2:zScoreWFA: ageInMonths $age is not a whole month in 0-120", ex.message)
         }
+    }
+
+    @Test
+    fun testZScoreWFA_UnknownAgeInNestedFunction() {
+        // a nested failure must keep its type and message and not be reported as a coercion failure
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:round(d2:zScoreWFA(12.5, 8, \"m\"), 1)") }
+        assertEquals("d2:zScoreWFA: ageInMonths 12.5 is not a whole month in 0-120", ex.message)
+        assertEquals("d2:zScoreWFA", ex.function)
+        assertEquals(12.5, ex.value)
+    }
+
+    @Test
+    fun testZScoreWFA_GenderCodes() {
+        val boy = evaluate("d2:zScoreWFA(12, 9, \"m\")")
+        val girl = evaluate("d2:zScoreWFA(12, 9, \"f\")")
+        for (code in listOf("male", "MALE", "Male", "ma", "m", "M", "0", "false"))
+            assertEquals(boy, evaluate("d2:zScoreWFA(12, 9, \"$code\")"), code)
+        for (code in listOf("female", "FEMALE", "Female", "fe", "f", "F", "1", "true"))
+            assertEquals(girl, evaluate("d2:zScoreWFA(12, 9, \"$code\")"), code)
+    }
+
+    @Test
+    fun testZScoreWFA_UnknownGender() {
+        for (code in listOf("x", "fem", "mALE", "2", " m")) {
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFA(12, 9, \"$code\")") }
+            assertEquals("d2:zScoreWFA: gender $code is not a known gender code", ex.message)
+            assertEquals("gender", ex.parameter)
+        }
+    }
+
+    @Test
+    fun testZScoreWFA_InvalidMeasurement() {
+        for (measurement in listOf("0", "-5", "1/0", "-1/0")) {
+            val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFA(12, $measurement, \"m\")") }
+            assertEquals("weight", ex.parameter)
+        }
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:zScoreWFA(12, -5, \"m\")") }
+        assertEquals("d2:zScoreWFA: weight -5 must be a number greater than 0", ex.message)
     }
 
     private fun evaluate(expression: String): Any? {

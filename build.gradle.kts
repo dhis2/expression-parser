@@ -11,7 +11,7 @@ repositories {
     mavenCentral()
 }
 
-version = "1.6.1-SNAPSHOT"
+version = "1.7.0-SNAPSHOT"
 group = "org.hisp.dhis.lib.expression"
 
 if (project.hasProperty("removeSnapshotSuffix")) {
