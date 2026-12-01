@@ -1,5 +1,6 @@
 package org.hisp.dhis.lib.expression.function
 
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.*
@@ -38,8 +39,8 @@ internal class ContainsTest {
 
     @Test
     fun testContains_OneArg() {
-        val ex = assertFailsWith(IllegalArgumentException::class) { evaluate("contains('abcdef')") }
-        assertEquals("allOf parameter of contains contain at least one value", ex.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("contains('abcdef')") }
+        assertEquals("contains: substrings must have at least one value", ex.message)
     }
 
     private fun evaluate(expression: String): Boolean {

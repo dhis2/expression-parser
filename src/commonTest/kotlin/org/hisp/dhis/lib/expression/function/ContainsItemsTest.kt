@@ -1,5 +1,6 @@
 package org.hisp.dhis.lib.expression.function
 
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.*
@@ -30,8 +31,8 @@ internal class ContainsItemsTest {
 
     @Test
     fun testContainsItems_OneArg() {
-        val ex = assertFailsWith(IllegalArgumentException::class) { evaluate("containsItems('abcdef')") }
-        assertEquals("allOf parameter of contains contain at least one value", ex.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("containsItems('abcdef')") }
+        assertEquals("containsItems: items must have at least one value", ex.message)
     }
 
     private fun evaluate(expression: String): Boolean {

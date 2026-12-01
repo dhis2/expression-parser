@@ -111,7 +111,7 @@ internal class Calculator(
                 evalToVar(fn.child(0)))
             NamedFunction.d2_left -> functions.d2_left(
                 evalToString(fn.child(0)),
-                evalToInteger(fn.child(1)))
+                evalToInteger(fn, 1, "length"))
             NamedFunction.d2_length -> functions.d2_length(evalToString(fn.child(0)))
             NamedFunction.d2_maxValue -> functions.d2_maxValue(evalToVar(fn.child(0)))
             NamedFunction.d2_minutesBetween -> functions.d2_minutesBetween(
@@ -130,18 +130,18 @@ internal class Calculator(
                 evalToNumber(fn.child(1)))
             NamedFunction.d2_right -> functions.d2_right(
                 evalToString(fn.child(0)),
-                evalToInteger(fn.child(1)))
+                evalToInteger(fn, 1, "length"))
             NamedFunction.d2_round -> functions.d2_round(
                 evalToNumber(fn.child(0)), if (fn.size() <= 1) 0
-                else evalToInteger(fn.child(1)))
+                else evalToInteger(fn, 1, "decimals"))
             NamedFunction.d2_split -> functions.d2_split(
                 evalToString(fn.child(0)),
                 evalToString(fn.child(1)),
-                evalToInteger(fn.child(2)))
+                evalToInteger(fn, 2, "index"))
             NamedFunction.d2_substring -> functions.d2_substring(
                 evalToString(fn.child(0)),
-                evalToInteger(fn.child(1)),
-                evalToInteger(fn.child(2)))
+                evalToInteger(fn, 1, "startIndex"),
+                evalToInteger(fn, 2, "endIndex"))
             NamedFunction.d2_validatePattern -> functions.d2_validatePattern(
                 evalToString(fn.child(0)),
                 evalToRawString(fn.child(1)))
@@ -287,19 +287,36 @@ internal class Calculator(
     Result Type conversion
      */
     private fun <T> eval(node: Node<*>, to: String, coerce: (Any?) -> T?): T? {
-        var value: Any? = null
+        // only the coercion is wrapped: failures while evaluating the node itself (e.g. a nested function
+        // rejecting its arguments) must propagate as they are and not be reported as a coercion failure
+        val value = node.eval(this::evalNode)
         return try {
-            value = node.eval(this::evalNode)
             coerce(value)
         } catch (ex: IllegalExpressionException) {
             throw ex
         } catch (ex: UnsupportedOperationException) {
             throw ex
         } catch (ex: RuntimeException) {
-            val type = if (value == null) "" else value::class.simpleName
             val expr = Describer.toNormalisedExpression(node)
+            if (value is VariableValue) {
+                // report the raw value and declared type of the variable, not the wrapper
+                throw TypeCoercionException(value.value, value.valueType.name, to, expr, ex)
+            }
+            val type = if (value == null) "" else value::class.simpleName ?: ""
+            if (isDataDependent(node)) throw TypeCoercionException(value, type, to, expr, ex)
             throw IllegalExpressionException("Failed to coerce value '$value' ($type) to $to in expression: $expr")
         }
+    }
+
+    /**
+     * @return true, if the value of the node depends on the evaluation data, so a value of the wrong type is a problem
+     * of the data; false, if the value only depends on literals, so a value of the wrong type is a problem of the
+     * expression
+     */
+    private fun isDataDependent(node: Node<*>): Boolean {
+        var dependent = false
+        node.visit({ dependent = true }) { n -> n.getType() in DATA_NODE_TYPES }
+        return dependent
     }
 
     fun evalToString(node: Node<*>): String? {
@@ -331,9 +348,9 @@ internal class Calculator(
         return eval(node, "Instant", Typed::toInstantTypeCoercion)
     }
 
-    private fun evalToInteger(node: Node<*>): Int? {
-        val num = evalToNumber(node) ?: return null
-        require(num % 1.0 == 0.0) { "Expected an integer but got a floating point for: $node" }
+    private fun evalToInteger(fn: Node<NamedFunction>, index: Int, parameter: String): Int? {
+        val num = evalToNumber(fn.child(index)) ?: return null
+        if (num % 1.0 != 0.0) throw InvalidArgumentException(fn.getValue().getName(), parameter, num, "is not a whole number")
         return num.toInt()
     }
 
@@ -358,6 +375,8 @@ internal class Calculator(
     }
 
     companion object {
+        private val DATA_NODE_TYPES = setOf(NodeType.VARIABLE, NodeType.DATA_ITEM, NodeType.NAMED_VALUE)
+
         private fun <T> evalBinaryLogicOperator(op: (T?, T?) -> Boolean, operator: Node<*>, eval: (Node<*>) -> T?): Boolean {
             val left = operator.child(0)
             val right = operator.child(1)

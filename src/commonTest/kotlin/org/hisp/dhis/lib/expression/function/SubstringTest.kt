@@ -2,8 +2,10 @@ package org.hisp.dhis.lib.expression.function
 
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * Test of the `d2:substring` function.
@@ -33,6 +35,14 @@ internal class SubstringTest {
     fun testSubstring_IndexOutOfBounds() {
         assertEquals("he", evaluate("d2:substring(\"hello\",-2,2)"))
         assertEquals("ello", evaluate("d2:substring(\"hello\",1,30)"))
+    }
+
+    @Test
+    fun testSubstring_FractionIndex() {
+        val ex = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:substring(\"hello\",1.5,3)") }
+        assertEquals("d2:substring: startIndex 1.5 is not a whole number", ex.message)
+        val ex2 = assertFailsWith(InvalidArgumentException::class) { evaluate("d2:substring(\"hello\",1,3.5)") }
+        assertEquals("endIndex", ex2.parameter)
     }
 
     private fun evaluate(expression: String): String? {

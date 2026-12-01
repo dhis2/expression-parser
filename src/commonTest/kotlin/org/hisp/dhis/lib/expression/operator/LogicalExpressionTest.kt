@@ -3,7 +3,7 @@ package org.hisp.dhis.lib.expression.operator
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode.RULE_ENGINE_ACTION
 import org.hisp.dhis.lib.expression.spi.ExpressionData
-import org.hisp.dhis.lib.expression.spi.IllegalExpressionException
+import org.hisp.dhis.lib.expression.spi.InvalidArgumentException
 import org.hisp.dhis.lib.expression.spi.ValueType
 import org.hisp.dhis.lib.expression.spi.VariableValue
 import kotlin.test.*
@@ -72,8 +72,8 @@ internal class LogicalExpressionTest {
         val expression = "d2:daysBetween(d2:lastEventDate('vax1_prev'),V{event_date}) < 28"
         val unguarded =
             Expression(expression, RULE_ENGINE_ACTION)
-        val ex = assertFailsWith(IllegalExpressionException::class) { unguarded.evaluate(data) }
-        assertEquals("Failed to coerce value 'null' () to Any in expression: d2:daysBetween(d2:lastEventDate('vax1_prev'),V{event_date})", ex.message)
+        val ex = assertFailsWith(InvalidArgumentException::class) { unguarded.evaluate(data) }
+        assertEquals("d2:daysBetween: startDate must not be null", ex.message)
 
         val guardedAnd = Expression("d2:hasValue(#{vax1_prev}) && $expression", RULE_ENGINE_ACTION)
         assertFalse(guardedAnd.evaluate(data) as Boolean)

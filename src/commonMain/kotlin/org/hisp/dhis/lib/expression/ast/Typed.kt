@@ -45,7 +45,7 @@ fun interface Typed {
             if (value is LocalDate) return value
             if (value is String) return dateTimeFormat.parse(value).toLocalDate()
             if (value is Instant) return value.toLocalDateTime(TimeZone.currentSystemDefault()).date
-            throw IllegalArgumentException("Count not coerce to date: '$value'")
+            throw IllegalArgumentException("Could not coerce to date: '$value'")
         }
 
         fun toInstantTypeCoercion(value: Any?): Instant? {
@@ -64,7 +64,7 @@ fun interface Typed {
                     }
                 }.toInstantUsingOffset()
             if (value is Instant) return value
-            throw IllegalArgumentException("Count not coerce to instant: '$value'")
+            throw IllegalArgumentException("Could not coerce to instant: '$value'")
         }
 
         fun toStringTypeCoercion(value: Any?): String? {

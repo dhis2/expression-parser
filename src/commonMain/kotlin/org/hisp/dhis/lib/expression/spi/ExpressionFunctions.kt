@@ -29,8 +29,8 @@ fun interface ExpressionFunctions {
      * @return true, the pattern parameter contains all the values of the #allOf parameter
      */
     fun contains(pattern: String?, allOf: List<String?>): Boolean {
-        require(pattern != null) { "pattern parameter of contains must not be null" }
-        require(allOf.isNotEmpty()) { "allOf parameter of contains contain at least one value" }
+        if (pattern == null) throw InvalidArgumentException("contains", "text", null, "must not be null")
+        if (allOf.isEmpty()) throw InvalidArgumentException("contains", "substrings", null, "must have at least one value")
         return allOf.all { it != null && pattern.contains(it) }
     }
 
@@ -40,8 +40,8 @@ fun interface ExpressionFunctions {
      * @return true if pattern split by comma contains all others as exact matches.
      */
     fun containsItems(pattern: String?, allOf: List<String?>): Boolean {
-        require(pattern != null) { "pattern parameter of contains must not be null" }
-        require(allOf.isNotEmpty()) { "allOf parameter of contains contain at least one value" }
+        if (pattern == null) throw InvalidArgumentException("containsItems", "text", null, "must not be null")
+        if (allOf.isEmpty()) throw InvalidArgumentException("containsItems", "items", null, "must have at least one value")
         val patterns = pattern.split(",")
         return allOf.all { patterns.contains(it) }
     }
@@ -159,9 +159,9 @@ fun interface ExpressionFunctions {
     }
 
     fun normDistCum(x: Number?, mean: Number?, stddev: Number?): Double {
-        require(x != null) { "x parameter of normDistCum must not be null" }
-        require(mean != null) { "x parameter of normDistCum must not be null" }
-        require(stddev != null) { "x parameter of normDistCum must not be null" }
+        if (x == null) throw InvalidArgumentException("normDistCum", "x", null, "must not be null")
+        if (mean == null) throw InvalidArgumentException("normDistCum", "mean", null, "must not be null")
+        if (stddev == null) throw InvalidArgumentException("normDistCum", "stddev", null, "must not be null")
         return NormalDistribution.cumulativeProbability(x.toDouble(), mean.toDouble(), stddev.toDouble())
     }
 
@@ -205,8 +205,8 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_daysBetween(start: LocalDate?, end: LocalDate?): Int {
-        require(start != null) { "start parameter of d2:daysBetween must not be null" }
-        require(end != null) { "end parameter of d2:daysBetween must not be null" }
+        if (start == null) throw InvalidArgumentException("d2:daysBetween", "startDate", null, "must not be null")
+        if (end == null) throw InvalidArgumentException("d2:daysBetween", "endDate", null, "must not be null")
         return start.daysUntil(end)
     }
 
@@ -215,7 +215,18 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_extractDataMatrixValue(gs1Key: String?, value: String?): String? {
-        return fromKey(gs1Key!!).format(value)
+        if (gs1Key == null) throw InvalidArgumentException("d2:extractDataMatrixValue", "key", null, "must not be null")
+        val element = try {
+            fromKey(gs1Key)
+        } catch (ex: IllegalArgumentException) {
+            throw InvalidArgumentException("d2:extractDataMatrixValue", "key", gs1Key, "is not a supported GS1 key", ex)
+        }
+        return try {
+            element.format(value)
+        } catch (ex: IllegalArgumentException) {
+            throw InvalidArgumentException("d2:extractDataMatrixValue", "dataMatrixText", value,
+                "cannot be read: ${ex.message}", ex)
+        }
     }
 
     fun d2_floor(value: Number?): Double {
@@ -223,12 +234,12 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_hasUserRole(role: String?, roles: List<String?>?): Boolean {
-        if (roles == null) throw IllegalExpressionException("Supplementary data for user needs to be provided")
+        if (roles == null) throw MissingSupplementaryDataException("d2:hasUserRole", "USER_ROLES")
         return roles.contains(role)
     }
 
     fun d2_inUserGroup(userGroup: String?, userGroups: List<String?>?): Boolean {
-        if (userGroups == null) throw IllegalExpressionException("Supplementary data for user needs to be provided")
+        if (userGroups == null) throw MissingSupplementaryDataException("d2:inUserGroup", "USER_GROUPS")
         return userGroups.contains(userGroup)
     }
 
@@ -264,8 +275,8 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_minutesBetween(start: Instant?, end: Instant?): Double {
-        require(start != null) { "start parameter of d2:minutesBetween must not be null" }
-        require(end != null) { "end parameter of d2:minutesBetween must not be null" }
+        if (start == null) throw InvalidArgumentException("d2:minutesBetween", "startDateTime", null, "must not be null")
+        if (end == null) throw InvalidArgumentException("d2:minutesBetween", "endDateTime", null, "must not be null")
         return (end - start).inWholeSeconds.toDouble() / 60
     }
 
@@ -279,8 +290,8 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_monthsBetween(start: LocalDate?, end: LocalDate?): Int {
-        require(start != null) { "start parameter of d2:monthsBetween must not be null" }
-        require(end != null) { "end parameter of d2:monthsBetween must not be null" }
+        if (start == null) throw InvalidArgumentException("d2:monthsBetween", "startDate", null, "must not be null")
+        if (end == null) throw InvalidArgumentException("d2:monthsBetween", "endDate", null, "must not be null")
         return start.monthsUntil(end)
     }
 
@@ -325,14 +336,14 @@ fun interface ExpressionFunctions {
     }
 
     fun d2_weeksBetween(start: LocalDate?, end: LocalDate?): Int {
-        require(start != null) { "start parameter of d2:weeksBetween must not be null" }
-        require(end != null) { "end parameter of d2:weeksBetween must not be null" }
+        if (start == null) throw InvalidArgumentException("d2:weeksBetween", "startDate", null, "must not be null")
+        if (end == null) throw InvalidArgumentException("d2:weeksBetween", "endDate", null, "must not be null")
         return d2_daysBetween(start, end) / 7
     }
 
     fun d2_yearsBetween(start: LocalDate?, end: LocalDate?): Int {
-        require(start != null) { "start parameter of d2:yearsBetween must not be null" }
-        require(end != null) { "end parameter of d2:yearsBetween must not be null" }
+        if (start == null) throw InvalidArgumentException("d2:yearsBetween", "startDate", null, "must not be null")
+        if (end == null) throw InvalidArgumentException("d2:yearsBetween", "endDate", null, "must not be null")
         return start.yearsUntil(end)
     }
 

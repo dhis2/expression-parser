@@ -3,7 +3,7 @@ package org.hisp.dhis.lib.expression.function
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import org.hisp.dhis.lib.expression.spi.ExpressionData
-import org.hisp.dhis.lib.expression.spi.IllegalExpressionException
+import org.hisp.dhis.lib.expression.spi.MissingSupplementaryDataException
 import kotlin.test.*
 
 /**
@@ -20,8 +20,9 @@ internal class InUserGroupTest {
 
     @Test
     fun testInUserGroup_NoData() {
-        val ex = assertFailsWith(IllegalExpressionException::class) { evaluate("d2:inUserGroup(\"uidougroup1\")", mapOf()) }
-        assertEquals("Supplementary data for user needs to be provided", ex.message)
+        val ex = assertFailsWith(MissingSupplementaryDataException::class) { evaluate("d2:inUserGroup(\"uidougroup1\")", mapOf()) }
+        assertEquals("d2:inUserGroup: supplementary data USER_GROUPS for the user needs to be provided", ex.message)
+        assertEquals("USER_GROUPS", ex.key)
     }
 
     @Test
