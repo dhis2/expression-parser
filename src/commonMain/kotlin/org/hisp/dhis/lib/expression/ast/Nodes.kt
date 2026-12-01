@@ -84,7 +84,7 @@ object Nodes {
         }
 
         companion object {
-            fun <E : Enum<E>?> rethrowAs(
+            fun <E : Enum<E>> rethrowAs(
                 name: String?,
                 values: Collection<E>,
                 toText: (E) -> String

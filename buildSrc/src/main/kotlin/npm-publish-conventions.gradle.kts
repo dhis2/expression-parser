@@ -1,4 +1,5 @@
 import dev.petuska.npm.publish.extension.domain.NpmAccess
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsSetupTask
 
 plugins {
     id("dev.petuska.npm.publish")
@@ -6,6 +7,15 @@ plugins {
 
 project.afterEvaluate {
     npmPublish {
+        // npm-publish (<= 3.5.3) derives nodeHome from NodeJsSetupTask.destination, which was removed in
+        // Kotlin 2.4. Setting it explicitly from the replacement API prevents the plugin from calling it.
+        nodeHome.set(
+            layout.dir(
+                tasks.named<NodeJsSetupTask>("kotlinNodeJsSetup")
+                    .flatMap { it.destinationProvider }
+                    .map { it.asFile }
+            )
+        )
         access.set(NpmAccess.PUBLIC)
         packages {
             named("js") {
