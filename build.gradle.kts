@@ -22,7 +22,6 @@ if (project.hasProperty("removeSnapshotSuffix")) {
 kotlin {
     jvmToolchain(17)
     jvm {
-        withJava()
         testRuns.named("test") {
             executionTask.configure {
                 useJUnitPlatform()
@@ -59,27 +58,16 @@ kotlin {
                 optIn("kotlin.time.ExperimentalTime")
             }
         }
-        val commonMain by getting {
-            dependencies {
-                implementation(libs.kotlinx.datetime)
-                implementation(libs.ionspin.bignum)
-            }
+        commonMain.dependencies {
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.ionspin.bignum)
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-            }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
-        val jvmMain by getting
-        val jvmTest by getting
-        val jsMain by getting {
-            dependencies {
-                api(libs.kotlinWrappers.js)
-            }
+        jsMain.dependencies {
+            api(libs.kotlinWrappers.js)
         }
-        val jsTest by getting
-        val nativeMain by getting
-        val nativeTest by getting
     }
 }
 
