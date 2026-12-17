@@ -4,6 +4,7 @@ import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.ExpressionMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /**
  * Tests the `d2:floor` function
@@ -29,7 +30,7 @@ internal class FloorTest {
 
     @Test
     fun testFloor_Null() {
-        assertEquals(0.0, evaluate("d2:floor(null)"))
+        assertNull(evaluate("d2:floor(null)"))
     }
 
     private fun evaluate(expression: String): Any? {

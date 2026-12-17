@@ -92,49 +92,43 @@ enum class BinaryOperator(
 
         /*
         Arithmetic Operations
-        (all numeric operations either return a Double or an Integer)
+        (all numeric operations either return a Double or an Integer, or null when an operand is null)
         */
 
         private val MODE: DecimalMode = DecimalMode(16, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
 
-        fun add(left: Number?, right: Number?): Number {
-            require(left != null) { "left operator of addition must not be null" }
-            require(right != null) { "right operator of addition must not be null" }
+        fun add(left: Number?, right: Number?): Number? {
+            if (left == null || right == null) return null
             return if (isSpecialDouble(left) || isSpecialDouble(right)) left.toDouble() + right.toDouble()
             else asBigDecimal(left).add(asBigDecimal(right)).doubleValue(false)
         }
 
-        fun subtract(left: Number?, right: Number?): Number {
-            require(left != null) { "left operator of subtraction must not be null" }
-            require(right != null) { "right operator of subtraction must not be null" }
+        fun subtract(left: Number?, right: Number?): Number? {
+            if (left == null || right == null) return null
             return if (isSpecialDouble(left) || isSpecialDouble(right)) left.toDouble() - right.toDouble()
             else asBigDecimal(left).subtract(asBigDecimal(right)).doubleValue(false)
         }
 
-        fun multiply(left: Number?, right: Number?): Number {
-            require(left != null) { "left operator of multiplication must not be null" }
-            require(right != null) { "right operator of multiplication must not be null" }
+        fun multiply(left: Number?, right: Number?): Number? {
+            if (left == null || right == null) return null
             return if (isSpecialDouble(left) || isSpecialDouble(right)) left.toDouble() * right.toDouble()
             else asBigDecimal(left).multiply(asBigDecimal(right)).doubleValue(false)
         }
 
-        fun divide(left: Number?, right: Number?): Number {
-            require(left != null) { "left operator of division must not be null" }
-            require(right != null) { "right operator of division must not be null" }
+        fun divide(left: Number?, right: Number?): Number? {
+            if (left == null || right == null) return null
             return if (isSpecialDouble(left) || isSpecialDouble(right) || right.toDouble() == 0.0) left.toDouble() / right.toDouble()
             else asBigDecimal(left).divide(asBigDecimal(right)).doubleValue(false)
         }
 
-        fun modulo(left: Number?, right: Number?): Number {
-            require(left != null) { "left operator of modulo must not be null" }
-            require(right != null) { "right operator of modulo must not be null" }
+        fun modulo(left: Number?, right: Number?): Number? {
+            if (left == null || right == null) return null
             return if (isSpecialDouble(left) || isSpecialDouble(right) || right.toDouble() == 0.0) left.toDouble() % right.toDouble()
             else BigDecimal.fromDouble(left.toDouble()).remainder(BigDecimal.fromDouble(right.toDouble())).doubleValue(false)
         }
 
-        fun exp(base: Number?, exponent: Number?): Number {
-            require(base != null) { "base operator of exponential function must not be null" }
-            require(exponent != null) { "exponent operator of exponential function must not be null" }
+        fun exp(base: Number?, exponent: Number?): Number? {
+            if (base == null || exponent == null) return null
             return if (isSpecialDouble(base) || isSpecialDouble(exponent)) base.toDouble().pow(exponent.toDouble())
             else asBigDecimal(base).pow(exponent.toInt()).doubleValue(false)
         }
@@ -167,45 +161,66 @@ enum class BinaryOperator(
             return left || right
         }
 
+        /**
+         * Any false with null is false, any true/null mix is null.
+         *
+         * @param left  left-hand side of the operator, maybe null
+         * @param right right-hand side of the operator, maybe null
+         * @return arguments combined with AND, maybe null
+         */
         fun and(left: Boolean?, right: Boolean?): Boolean? {
-            return if (left == null || right == null) null else left && right
+            if (left == false || right == false) return false
+            if (left == null || right == null) return null
+            return true
         }
 
         /*
         Comparison Operations
+        (a comparison involving a missing value is unknown and therefore null, like in SQL)
         */
 
-        fun lessThan(left: Any?, right: Any?): Boolean {
-            return if (left is String && right is String) left < right
-            else Typed.toNumberTypeCoercion(left)!! < Typed.toNumberTypeCoercion(right)!!
+        fun lessThan(left: Any?, right: Any?): Boolean? {
+            if (left == null || right == null) return null
+            if (left is String && right is String) return left < right
+            return Typed.toNumberTypeCoercion(left)!! < Typed.toNumberTypeCoercion(right)!!
         }
 
 
-        fun lessThanOrEqual(left: Any?, right: Any?): Boolean {
-            return if (left is String && right is String) left <= right
-            else Typed.toNumberTypeCoercion(left)!! <= Typed.toNumberTypeCoercion(right)!!
+        fun lessThanOrEqual(left: Any?, right: Any?): Boolean? {
+            if (left == null || right == null) return null
+            if (left is String && right is String) return left <= right
+            return Typed.toNumberTypeCoercion(left)!! <= Typed.toNumberTypeCoercion(right)!!
         }
 
 
-        fun greaterThan(left: Any?, right: Any?): Boolean {
-            return if (left is String && right is String) left > right
-            else Typed.toNumberTypeCoercion(left)!! > Typed.toNumberTypeCoercion(right)!!
+        fun greaterThan(left: Any?, right: Any?): Boolean? {
+            if (left == null || right == null) return null
+            if (left is String && right is String) return left > right
+            return Typed.toNumberTypeCoercion(left)!! > Typed.toNumberTypeCoercion(right)!!
         }
 
 
-        fun greaterThanOrEqual(left: Any?, right: Any?): Boolean {
-            return if (left is String && right is String) left >= right
-            else Typed.toNumberTypeCoercion(left)!! >= Typed.toNumberTypeCoercion(right)!!
+        fun greaterThanOrEqual(left: Any?, right: Any?): Boolean? {
+            if (left == null || right == null) return null
+            if (left is String && right is String) return left >= right
+            return Typed.toNumberTypeCoercion(left)!! >= Typed.toNumberTypeCoercion(right)!!
         }
 
         /*
         Equality Operations
         */
 
-        fun equal(left: Any?, right: Any?): Boolean {
-            if (left == null || right == null) {
-                return left == null && right == null
-            }
+        /**
+         * A comparison involving a missing value is unknown (null), like in SQL, also when both values are missing.
+         * A rule condition or d2:condition treats null as false, so with a missing x both `#{x} == 0` and `#{x} != 0`
+         * are not satisfied. A comparison with the `null` literal is a presence check and handled by the evaluator.
+         *
+         * @param left  left-hand side of the operator, maybe null
+         * @param right right-hand side of the operator, maybe null
+         * @return true or false, or null when either side is null
+         */
+        fun equal(left: Any?, right: Any?): Boolean? {
+            if (left == null || right == null) return null
             if (left is Number || right is Number) {
                 val leftNum = tryToNumber(left) ?: return false
                 val rightNum = tryToNumber(right) ?: return false
@@ -220,8 +235,8 @@ enum class BinaryOperator(
             return try { Typed.toNumberTypeCoercion(value) } catch (_: Exception) { null }
         }
 
-        fun notEqual(left: Any?, right: Any?): Boolean {
-            return !equal(left, right)
+        fun notEqual(left: Any?, right: Any?): Boolean? {
+            return equal(left, right)?.not()
         }
     }
 }

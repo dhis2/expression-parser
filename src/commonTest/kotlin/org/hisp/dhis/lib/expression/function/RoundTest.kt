@@ -5,6 +5,7 @@ import org.hisp.dhis.lib.expression.ExpressionMode
 import org.hisp.dhis.lib.expression.spi.ParseException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFailsWith
 
 /**
@@ -25,7 +26,7 @@ internal class RoundTest {
 
     @Test
     fun testRound_Null() {
-        assertEquals(Double.NaN, evaluate("d2:round(null)") )
+        assertNull(evaluate("d2:round(null)"))
     }
 
     @Test

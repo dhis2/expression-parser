@@ -19,7 +19,7 @@ enum class ValueType(internal val default: Any?) {
      * used in case a type is unknown or cannot be determined statically.
      */
     MIXED(""),
-    NUMBER(0.0),
+    NUMBER(null),
     BOOLEAN(false),
     DATE(null),
     STRING(""),

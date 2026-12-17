@@ -177,8 +177,8 @@ fun interface ExpressionFunctions {
         return if (date == null) null else if (days == null) date else date.plus(DatePeriod(days=days.toInt()))
     }
 
-    fun d2_ceil(value: Number?): Double {
-        return if (value == null) 0.0 else ceil(value.toDouble())
+    fun d2_ceil(value: Number?): Double? {
+        return if (value == null) null else ceil(value.toDouble())
     }
 
     fun d2_concatenate(values: Collection<String?>): String? {
@@ -210,8 +210,9 @@ fun interface ExpressionFunctions {
         return start.daysUntil(end)
     }
 
-    fun d2_exponent(base: Number?, exponent: Number?): Double {
-        return (base ?: 1.0).toDouble().pow((exponent ?: 0).toDouble())
+    fun d2_exponent(base: Number?, exponent: Number?): Double? {
+        if (base == null || exponent == null) return null
+        return base.toDouble().pow(exponent.toDouble())
     }
 
     fun d2_extractDataMatrixValue(gs1Key: String?, value: String?): String? {
@@ -229,8 +230,8 @@ fun interface ExpressionFunctions {
         }
     }
 
-    fun d2_floor(value: Number?): Double {
-        return if (value == null) 0.0 else floor(value.toDouble())
+    fun d2_floor(value: Number?): Double? {
+        return if (value == null) null else floor(value.toDouble())
     }
 
     fun d2_hasUserRole(role: String?, roles: List<String?>?): Boolean {
@@ -285,8 +286,8 @@ fun interface ExpressionFunctions {
         else value.candidates.minOfOrNull(String::toDouble) ?: Double.NaN
     }
 
-    fun d2_modulus(left: Number?, right: Number?): Double {
-        return modulo(left, right).toDouble()
+    fun d2_modulus(left: Number?, right: Number?): Double? {
+        return modulo(left, right)?.toDouble()
     }
 
     fun d2_monthsBetween(start: LocalDate?, end: LocalDate?): Int {
@@ -303,9 +304,10 @@ fun interface ExpressionFunctions {
         return if (input == null || length == null) "" else input.substring((input.length - length).coerceAtLeast(0))
     }
 
-    fun d2_round(value: Number?, precision: Int?): Double {
+    fun d2_round(value: Number?, precision: Int?): Double? {
         var precision = precision
-        if (value == null || value.toDouble().isNaN() || value.toDouble().isInfinite()) return Double.NaN
+        if (value == null) return null
+        if (value.toDouble().isNaN() || value.toDouble().isInfinite()) return Double.NaN
         precision = precision ?: 0
 
         val roundedNumber = BigDecimal.fromDouble(value.toDouble()).scale(precision.toLong())
