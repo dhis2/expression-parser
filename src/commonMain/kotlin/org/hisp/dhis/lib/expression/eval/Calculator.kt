@@ -22,8 +22,8 @@ internal class Calculator(
 
     override fun evalBinaryOperator(operator: Node<BinaryOperator>): Any? {
         return when (operator.getValue()) {
-            BinaryOperator.EQ -> evalBinaryLogicOperator(BinaryOperator::equal, operator, this::evalToMixed)
-            BinaryOperator.NEQ -> evalBinaryLogicOperator(BinaryOperator::notEqual, operator, this::evalToMixed)
+            BinaryOperator.EQ -> evalEquality(operator, false)
+            BinaryOperator.NEQ -> evalEquality(operator, true)
             BinaryOperator.AND -> evalBinaryLogicOperatorShortCircuit(BinaryOperator::and, operator, this::evalToBoolean, false)
             BinaryOperator.OR -> evalBinaryLogicOperatorShortCircuit(BinaryOperator::or, operator, this::evalToBoolean, true)
             BinaryOperator.LT -> evalBinaryLogicOperator(BinaryOperator::lessThan, operator, this::evalToMixed)
@@ -39,14 +39,14 @@ internal class Calculator(
         }
     }
 
-    override fun evalUnaryOperator(operator: Node<UnaryOperator>): Any {
+    override fun evalUnaryOperator(operator: Node<UnaryOperator>): Any? {
         val operand = operator.child(0)
         return when (operator.getValue()) {
             UnaryOperator.NOT -> evalToBoolean(operand)?.not()
             UnaryOperator.PLUS -> evalToNumber(operand)
             UnaryOperator.MINUS -> negate(evalToNumber(operand))
             else -> throw IllegalExpressionException("Unary operator not supported for direct evaluation: " + operator.getValue())
-        }!!
+        }
     }
 
     override fun evalFunction(fn: Node<NamedFunction>): Any? {
@@ -374,10 +374,25 @@ internal class Calculator(
         return evalToList(nodes) { node: Node<*> -> evalToString(node) }
     }
 
+    /**
+     * A comparison with the `null` literal is a presence check, so it is always true or false. Otherwise, a missing
+     * value compared with a present one is unknown (see [BinaryOperator.equal]).
+     */
+    private fun evalEquality(operator: Node<BinaryOperator>, negate: Boolean): Boolean? {
+        val left = operator.child(0)
+        val right = operator.child(1)
+        if (left.getType() == NodeType.NULL || right.getType() == NodeType.NULL) {
+            val bothNull = evalToMixed(left) == null && evalToMixed(right) == null
+            return bothNull != negate
+        }
+        val op: (Any?, Any?) -> Boolean? = if (negate) BinaryOperator::notEqual else BinaryOperator::equal
+        return evalBinaryLogicOperator(op, operator, this::evalToMixed)
+    }
+
     companion object {
         private val DATA_NODE_TYPES = setOf(NodeType.VARIABLE, NodeType.DATA_ITEM, NodeType.NAMED_VALUE)
 
-        private fun <T> evalBinaryLogicOperator(op: (T?, T?) -> Boolean, operator: Node<*>, eval: (Node<*>) -> T?): Boolean {
+        private fun <T> evalBinaryLogicOperator(op: (T?, T?) -> Boolean?, operator: Node<*>, eval: (Node<*>) -> T?): Boolean? {
             val left = operator.child(0)
             val right = operator.child(1)
             val lVal = eval(left)

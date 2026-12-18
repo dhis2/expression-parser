@@ -77,16 +77,16 @@ public final class org/hisp/dhis/lib/expression/ast/BinaryOperator$Companion {
 	public final fun add (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
 	public final fun and (Ljava/lang/Boolean;Ljava/lang/Boolean;)Ljava/lang/Boolean;
 	public final fun divide (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
-	public final fun equal (Ljava/lang/Object;Ljava/lang/Object;)Z
+	public final fun equal (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
 	public final fun exp (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
 	public final fun fromSymbol (Ljava/lang/String;)Lorg/hisp/dhis/lib/expression/ast/BinaryOperator;
-	public final fun greaterThan (Ljava/lang/Object;Ljava/lang/Object;)Z
-	public final fun greaterThanOrEqual (Ljava/lang/Object;Ljava/lang/Object;)Z
-	public final fun lessThan (Ljava/lang/Object;Ljava/lang/Object;)Z
-	public final fun lessThanOrEqual (Ljava/lang/Object;Ljava/lang/Object;)Z
+	public final fun greaterThan (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
+	public final fun greaterThanOrEqual (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
+	public final fun lessThan (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
+	public final fun lessThanOrEqual (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
 	public final fun modulo (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
 	public final fun multiply (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
-	public final fun notEqual (Ljava/lang/Object;Ljava/lang/Object;)Z
+	public final fun notEqual (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Boolean;
 	public final fun or (Ljava/lang/Boolean;Ljava/lang/Boolean;)Ljava/lang/Boolean;
 	public final fun subtract (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Number;
 }
@@ -1438,15 +1438,15 @@ public abstract interface class org/hisp/dhis/lib/expression/spi/ExpressionFunct
 	public fun containsItems (Ljava/lang/String;Ljava/util/List;)Z
 	public fun count ([D)D
 	public fun d2_addDays (Lkotlinx/datetime/LocalDate;Ljava/lang/Number;)Lkotlinx/datetime/LocalDate;
-	public fun d2_ceil (Ljava/lang/Number;)D
+	public fun d2_ceil (Ljava/lang/Number;)Ljava/lang/Double;
 	public fun d2_concatenate (Ljava/util/Collection;)Ljava/lang/String;
 	public fun d2_count (Lorg/hisp/dhis/lib/expression/spi/VariableValue;)I
 	public fun d2_countIfValue (Lorg/hisp/dhis/lib/expression/spi/VariableValue;Ljava/lang/String;)I
 	public fun d2_countIfZeroPos (Lorg/hisp/dhis/lib/expression/spi/VariableValue;)I
 	public fun d2_daysBetween (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
-	public fun d2_exponent (Ljava/lang/Number;Ljava/lang/Number;)D
+	public fun d2_exponent (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Double;
 	public fun d2_extractDataMatrixValue (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-	public fun d2_floor (Ljava/lang/Number;)D
+	public fun d2_floor (Ljava/lang/Number;)Ljava/lang/Double;
 	public fun d2_hasUserRole (Ljava/lang/String;Ljava/util/List;)Z
 	public fun d2_hasValue (Lorg/hisp/dhis/lib/expression/spi/VariableValue;)Z
 	public fun d2_inOrgUnitGroup (Ljava/lang/String;Lorg/hisp/dhis/lib/expression/spi/VariableValue;Ljava/util/Map;)Z
@@ -1457,11 +1457,11 @@ public abstract interface class org/hisp/dhis/lib/expression/spi/ExpressionFunct
 	public fun d2_maxValue (Lorg/hisp/dhis/lib/expression/spi/VariableValue;)D
 	public fun d2_minValue (Lorg/hisp/dhis/lib/expression/spi/VariableValue;)D
 	public fun d2_minutesBetween (Lkotlin/time/Instant;Lkotlin/time/Instant;)D
-	public fun d2_modulus (Ljava/lang/Number;Ljava/lang/Number;)D
+	public fun d2_modulus (Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Double;
 	public fun d2_monthsBetween (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
 	public fun d2_oizp (Ljava/lang/Number;)D
 	public fun d2_right (Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/String;
-	public fun d2_round (Ljava/lang/Number;Ljava/lang/Integer;)D
+	public fun d2_round (Ljava/lang/Number;Ljava/lang/Integer;)Ljava/lang/Double;
 	public fun d2_split (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/String;
 	public fun d2_substring (Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/lang/String;
 	public fun d2_validatePattern (Ljava/lang/String;Ljava/lang/String;)Z
@@ -1501,15 +1501,15 @@ public final class org/hisp/dhis/lib/expression/spi/ExpressionFunctions$DefaultI
 	public static fun containsItems (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/util/List;)Z
 	public static fun count (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;[D)D
 	public static fun d2_addDays (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lkotlinx/datetime/LocalDate;Ljava/lang/Number;)Lkotlinx/datetime/LocalDate;
-	public static fun d2_ceil (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;)D
+	public static fun d2_ceil (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;)Ljava/lang/Double;
 	public static fun d2_concatenate (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/util/Collection;)Ljava/lang/String;
 	public static fun d2_count (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;)I
 	public static fun d2_countIfValue (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;Ljava/lang/String;)I
 	public static fun d2_countIfZeroPos (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;)I
 	public static fun d2_daysBetween (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
-	public static fun d2_exponent (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Number;)D
+	public static fun d2_exponent (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Double;
 	public static fun d2_extractDataMatrixValue (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-	public static fun d2_floor (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;)D
+	public static fun d2_floor (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;)Ljava/lang/Double;
 	public static fun d2_hasUserRole (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/util/List;)Z
 	public static fun d2_hasValue (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;)Z
 	public static fun d2_inOrgUnitGroup (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Lorg/hisp/dhis/lib/expression/spi/VariableValue;Ljava/util/Map;)Z
@@ -1520,11 +1520,11 @@ public final class org/hisp/dhis/lib/expression/spi/ExpressionFunctions$DefaultI
 	public static fun d2_maxValue (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;)D
 	public static fun d2_minValue (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lorg/hisp/dhis/lib/expression/spi/VariableValue;)D
 	public static fun d2_minutesBetween (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lkotlin/time/Instant;Lkotlin/time/Instant;)D
-	public static fun d2_modulus (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Number;)D
+	public static fun d2_modulus (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Number;)Ljava/lang/Double;
 	public static fun d2_monthsBetween (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
 	public static fun d2_oizp (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;)D
 	public static fun d2_right (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/String;
-	public static fun d2_round (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Integer;)D
+	public static fun d2_round (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/Number;Ljava/lang/Integer;)Ljava/lang/Double;
 	public static fun d2_split (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Ljava/lang/String;
 	public static fun d2_substring (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/lang/String;
 	public static fun d2_validatePattern (Lorg/hisp/dhis/lib/expression/spi/ExpressionFunctions;Ljava/lang/String;Ljava/lang/String;)Z
